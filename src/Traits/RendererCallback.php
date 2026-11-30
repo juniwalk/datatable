@@ -74,6 +74,6 @@ trait RendererCallback
 			throw FieldInvalidException::fromComponent($this, $html, 'Html|string|null');
 		}
 
-		return Html::el()->setHtml($html);
+		return Html::el()->addHtml($html);
 	}
 }
