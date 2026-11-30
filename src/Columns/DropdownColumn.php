@@ -17,20 +17,24 @@ use JuniWalk\DataTable\Columns\Traits\Hiding;
 use JuniWalk\DataTable\Columns\Traits\Sorting;
 use JuniWalk\DataTable\Actions\DropdownAction;
 use JuniWalk\DataTable\Enums\Align;
+use JuniWalk\DataTable\Exceptions\FieldInvalidException;
 use JuniWalk\DataTable\Exceptions\InvalidStateException;
+use JuniWalk\DataTable\Interfaces\CallbackRenderable;
 use JuniWalk\DataTable\Row;
 use JuniWalk\DataTable\Table;
 use JuniWalk\DataTable\Tools\Option;
 use JuniWalk\DataTable\Traits\LinkArguments;
+use JuniWalk\DataTable\Traits\RendererCallback;
 use Nette\ComponentModel\IContainer;
 use Nette\Utils\Html;
 
 use function array_merge;
 use function call_user_func;
 
-class DropdownColumn extends AbstractColumn implements Sortable, Filterable, Hideable
+class DropdownColumn extends AbstractColumn implements Sortable, Filterable, Hideable, CallbackRenderable
 {
 	use Sorting, Filters, Hiding;
+	use RendererCallback;
 	use LinkArguments;
 
 	protected Align $align = Align::Right;
@@ -83,9 +87,30 @@ class DropdownColumn extends AbstractColumn implements Sortable, Filterable, Hid
 	}
 
 
+	/**
+	 * @throws FieldInvalidException
+	 */
 	public function render(Row $row): void
 	{
-		echo $this->formatValue($row);
+		$value = $this->formatValue($row);
+
+		if ($this->hasRenderer() === true && $value->offsetExists(0)) {
+			$button = $this->callbackRender($row, $value[0]);
+			$button = $button?->offsetGet(0);
+
+			if (!$button instanceof Html || $button->getName() !== 'button') {
+				throw new FieldInvalidException('Renderer must return a button element.');
+			}
+
+			// ? Make sure required data-bs-toggle and class are set for the dropdown button
+			$button->data('bs-toggle', 'dropdown');
+			$button->addClass('dropdown-toggle');
+
+			// ? Replace the dropdown button with new one
+			$value->insert(0, $button, true);
+		}
+
+		echo $value;
 	}
 
 

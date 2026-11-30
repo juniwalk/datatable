@@ -14,12 +14,38 @@ use JuniWalk\DataTable\Enums\Align;
 use JuniWalk\DataTable\Row;
 use JuniWalk\DataTable\Tools\Option;
 use JuniWalk\Tests\Files\AbstractColumnCase;
+use Nette\Utils\Helpers;
+use Nette\Utils\Html;
 use Tester\Assert;
 
 class DropdownColumnTest extends AbstractColumnCase
 {
 	/** @var class-string<Column> */
 	protected string $className = Columns\DropdownColumn::class;
+
+
+	public function testRender_Callback(): void
+	{
+		$column = $this->createColumn('align', 'Align');
+		$column->setItems(Align::cases());
+		$column->setLink('this');
+		$column->setRenderer(static function(array $item, Html $button): Html {
+			Assert::same('button', $button->getName());
+			return Html::el('button')->setText('Custom dropdown');
+		});
+
+		$output = Assert::with($column, function() {
+			$this->createActions($this->getParent());
+			$row = new Row(ItemsData[0], 'id');
+			return Helpers::capture(fn() => $this->render($row));
+		});
+
+		Assert::contains('Custom dropdown', $output);
+		Assert::contains('data-bs-toggle="dropdown"', $output);
+		Assert::contains('dropdown-toggle', $output);
+		Assert::contains('dropdown-menu', $output);
+		Assert::contains(Align::Left->value, $output);
+	}
 
 
 	public function testColumn(): void
