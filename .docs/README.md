@@ -19,7 +19,15 @@ translation:
 
 Dont forget to include assets in html
 
-- `%vendorDir%/juniwalk/datatable/assets/datatable.js`
+Each extension is a standalone script and registers itself with Naja:
+
+```neon
+%vendorDir%/juniwalk/datatable/assets/sticky-header.js
+%vendorDir%/juniwalk/datatable/assets/confirm.js
+%vendorDir%/juniwalk/datatable/assets/ordering.js
+%vendorDir%/juniwalk/datatable/assets/auto-submit.js
+%vendorDir%/juniwalk/datatable/assets/detail-action.js
+```
 
 Depends on `Naja.js` and `Bootstrap 5` packages.
 
